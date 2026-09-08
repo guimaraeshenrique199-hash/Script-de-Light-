@@ -1,7 +1,9 @@
--- 💡 By henrique 🔦
--- LIGHT GUI COMPLETO
--- LocalScript
--- Coloque em: StarterPlayer > StarterPlayerScripts
+--[[
+    💡 By henrique 🔦
+    LIGHT GUI + CONFIGURAÇÕES
+    LocalScript
+    StarterPlayer > StarterPlayerScripts
+]]
 
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
@@ -11,13 +13,20 @@ local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
+-- =========================================================
+-- LIMPAR GUI ANTIGA
+-- =========================================================
+
 local antiga = playerGui:FindFirstChild("LightGui")
 if antiga then
 	antiga:Destroy()
 end
 
--- SALVAR CONFIGURAÇÕES ORIGINAIS
-local original = {
+-- =========================================================
+-- CONFIGURAÇÕES ORIGINAIS
+-- =========================================================
+
+local originalLighting = {
 	Brightness = Lighting.Brightness,
 	Ambient = Lighting.Ambient,
 	OutdoorAmbient = Lighting.OutdoorAmbient,
@@ -26,30 +35,65 @@ local original = {
 	FogEnd = Lighting.FogEnd,
 	FogColor = Lighting.FogColor,
 	ClockTime = Lighting.ClockTime,
-	ExposureCompensation = Lighting.ExposureCompensation
+	ExposureCompensation = Lighting.ExposureCompensation,
+	ColorShift_Top = Lighting.ColorShift_Top,
+	ColorShift_Bottom = Lighting.ColorShift_Bottom,
+	EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
+	EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
+	ShadowSoftness = Lighting.ShadowSoftness
 }
 
+-- =========================================================
 -- ESTADOS
+-- =========================================================
+
 local lightOn = false
 local configuracoesAbertas = false
 
--- Apenas UMA das 3 opções de cima pode ficar ativa
+-- Modos principais
 local modoAtual = nil
 
--- Opções independentes
+-- Luzes
 local lanternaNormal = false
 local lanternaDesativada = false
 
-local luzesOriginais = {}
+-- Opções antigas
+local removerParticulas = false
+local mostrarInvisiveis = false
 
+-- Opções novas
+local brilhoMaximo = false
+local brilhoMinimo = false
+local sombrasAtivas = false
+local exposicaoAlta = false
+local exposicaoBaixa = false
+local luzNeutra = false
+local ambienteForte = false
+local atmosferaClara = false
+local iluminacaoAmbiente = false
+local sombrasSuaves = false
+
+-- Guardar estados originais
+local luzesOriginais = {}
+local particulasOriginais = {}
+local partesOriginais = {}
+
+local atmosferasOriginais = {}
+
+-- =========================================================
 -- GUI
+-- =========================================================
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "LightGui"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
 gui.Parent = playerGui
 
--- FRAME PRINCIPAL
+-- =========================================================
+-- GUI PRINCIPAL
+-- =========================================================
+
 local frame = Instance.new("Frame")
 frame.Name = "LightFrame"
 frame.Parent = gui
@@ -60,7 +104,7 @@ frame.Position = UDim2.new(0, 15, 0.5, -31)
 frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 frame.BorderSizePixel = 0
 frame.Active = true
-frame.ClipsDescendants = true -- NÃO deixa botão sair para fora
+frame.ClipsDescendants = true
 
 local frameCorner = Instance.new("UICorner")
 frameCorner.CornerRadius = UDim.new(0, 10)
@@ -70,9 +114,11 @@ local frameStroke = Instance.new("UIStroke")
 frameStroke.Parent = frame
 frameStroke.Thickness = 6
 frameStroke.Color = Color3.fromRGB(85, 85, 85)
-frameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 
+-- =========================================================
 -- BOTÃO PRINCIPAL
+-- =========================================================
+
 local button = Instance.new("TextButton")
 button.Name = "LightButton"
 button.Parent = frame
@@ -88,13 +134,15 @@ button.TextColor3 = Color3.fromRGB(255, 255, 255)
 button.BackgroundColor3 = Color3.fromRGB(220, 0, 0)
 button.BorderSizePixel = 0
 button.AutoButtonColor = false
-button.Active = true
 
 local buttonCorner = Instance.new("UICorner")
 buttonCorner.CornerRadius = UDim.new(0, 8)
 buttonCorner.Parent = button
 
+-- =========================================================
 -- ENGRENAGEM
+-- =========================================================
+
 local settingsButton = Instance.new("TextButton")
 settingsButton.Name = "SettingsButton"
 settingsButton.Parent = frame
@@ -115,13 +163,15 @@ local settingsCorner = Instance.new("UICorner")
 settingsCorner.CornerRadius = UDim.new(0, 8)
 settingsCorner.Parent = settingsButton
 
+-- =========================================================
 -- PAINEL DE CONFIGURAÇÕES
+-- =========================================================
+
 local settingsFrame = Instance.new("Frame")
 settingsFrame.Name = "SettingsFrame"
 settingsFrame.Parent = gui
 
--- AUMENTADO UM POUQUINHO
-settingsFrame.Size = UDim2.new(0, 275, 0, 330)
+settingsFrame.Size = UDim2.new(0, 275, 0, 340)
 
 settingsFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 settingsFrame.BorderSizePixel = 0
@@ -129,17 +179,19 @@ settingsFrame.Visible = false
 settingsFrame.Active = true
 settingsFrame.ClipsDescendants = true
 
-local settingsFrameCorner = Instance.new("UICorner")
-settingsFrameCorner.CornerRadius = UDim.new(0, 12)
-settingsFrameCorner.Parent = settingsFrame
+local settingsCornerFrame = Instance.new("UICorner")
+settingsCornerFrame.CornerRadius = UDim.new(0, 12)
+settingsCornerFrame.Parent = settingsFrame
 
 local settingsStroke = Instance.new("UIStroke")
 settingsStroke.Parent = settingsFrame
 settingsStroke.Thickness = 6
 settingsStroke.Color = Color3.fromRGB(85, 85, 85)
-settingsStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 
+-- =========================================================
 -- TÍTULO
+-- =========================================================
+
 local titulo = Instance.new("TextLabel")
 titulo.Parent = settingsFrame
 
@@ -152,7 +204,10 @@ titulo.TextSize = 16
 titulo.Font = Enum.Font.GothamBold
 titulo.TextColor3 = Color3.fromRGB(255, 255, 255)
 
--- ÁREA DE ROLAGEM
+-- =========================================================
+-- SCROLL
+-- =========================================================
+
 local scroll = Instance.new("ScrollingFrame")
 scroll.Name = "OptionsScroll"
 scroll.Parent = settingsFrame
@@ -167,24 +222,23 @@ scroll.ScrollBarThickness = 6
 scroll.ScrollingDirection = Enum.ScrollingDirection.Y
 scroll.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
 
--- IMPORTANTE: REMOVE O ESPAÇO VAZIO
 scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 
--- LISTA
 local lista = Instance.new("UIListLayout")
 lista.Parent = scroll
-
 lista.Padding = UDim.new(0, 8)
 lista.SortOrder = Enum.SortOrder.LayoutOrder
 
--- ESPAÇO PEQUENO EM CIMA
 local padding = Instance.new("UIPadding")
 padding.Parent = scroll
 padding.PaddingTop = UDim.new(0, 2)
 padding.PaddingBottom = UDim.new(0, 2)
 
+-- =========================================================
 -- CRIAR OPÇÃO
+-- =========================================================
+
 local function criarOpcao(nome, descricao)
 	local container = Instance.new("Frame")
 	container.Parent = scroll
@@ -200,7 +254,7 @@ local function criarOpcao(nome, descricao)
 	local nomeLabel = Instance.new("TextLabel")
 	nomeLabel.Parent = container
 
-	nomeLabel.Size = UDim2.new(1, -75, 0, 25)
+	nomeLabel.Size = UDim2.new(1, -80, 0, 25)
 	nomeLabel.Position = UDim2.new(0, 8, 0, 3)
 
 	nomeLabel.BackgroundTransparency = 1
@@ -213,7 +267,7 @@ local function criarOpcao(nome, descricao)
 	local descricaoLabel = Instance.new("TextLabel")
 	descricaoLabel.Parent = container
 
-	descricaoLabel.Size = UDim2.new(1, -75, 0, 27)
+	descricaoLabel.Size = UDim2.new(1, -80, 0, 27)
 	descricaoLabel.Position = UDim2.new(0, 8, 0, 29)
 
 	descricaoLabel.BackgroundTransparency = 1
@@ -246,7 +300,10 @@ local function criarOpcao(nome, descricao)
 	return toggle
 end
 
--- 5 OPÇÕES
+-- =========================================================
+-- OPÇÕES ORIGINAIS
+-- =========================================================
+
 local neblinaToggle = criarOpcao(
 	"🌫 Neblina",
 	"Jogo claro, mas mantém a neblina."
@@ -272,7 +329,74 @@ local luzDesativadaToggle = criarOpcao(
 	"Desativa as luzes do mapa."
 )
 
+local particulasToggle = criarOpcao(
+	"✨ Remover Partículas",
+	"Remove partículas e efeitos de partículas do mapa."
+)
+
+local invisiveisToggle = criarOpcao(
+	"👁 Mostrar Peças Invisíveis",
+	"Mostra peças do mapa que estão totalmente invisíveis."
+)
+
+-- =========================================================
+-- NOVAS OPÇÕES DE ILUMINAÇÃO
+-- =========================================================
+
+local brilhoMaximoToggle = criarOpcao(
+	"☀ Brilho Máximo",
+	"Coloca a iluminação global em um nível muito alto."
+)
+
+local brilhoMinimoToggle = criarOpcao(
+	"🌑 Brilho Mínimo",
+	"Reduz bastante a iluminação global."
+)
+
+local sombrasToggle = criarOpcao(
+	"🌑 Sombras",
+	"Ativa ou desativa as sombras globais."
+)
+
+local exposicaoAltaToggle = criarOpcao(
+	"📸 Exposição Alta",
+	"Aumenta a quantidade de luz percebida pela câmera."
+)
+
+local exposicaoBaixaToggle = criarOpcao(
+	"📸 Exposição Baixa",
+	"Reduz a exposição da cena."
+)
+
+local luzNeutraToggle = criarOpcao(
+	"⚪ Luz Neutra",
+	"Remove tonalidades extras da iluminação."
+)
+
+local ambienteForteToggle = criarOpcao(
+	"💡 Ambiente Forte",
+	"Aumenta a iluminação ambiente interna e externa."
+)
+
+local atmosferaToggle = criarOpcao(
+	"🌁 Atmosfera",
+	"Controla a atmosfera do mapa quando houver uma Atmosphere."
+)
+
+local iluminacaoAmbienteToggle = criarOpcao(
+	"🌎 Iluminação do Ambiente",
+	"Aumenta a influência da iluminação do ambiente."
+)
+
+local sombrasSuavesToggle = criarOpcao(
+	"🌑 Sombras Suaves",
+	"Deixa as sombras mais suaves quando suportado."
+)
+
+-- =========================================================
 -- ASSINATURA
+-- =========================================================
+
 local assinatura = Instance.new("TextLabel")
 assinatura.Parent = settingsFrame
 
@@ -285,7 +409,10 @@ assinatura.TextSize = 11
 assinatura.Font = Enum.Font.Gotham
 assinatura.TextColor3 = Color3.fromRGB(210, 210, 210)
 
+-- =========================================================
 -- RESET
+-- =========================================================
+
 local resetButton = Instance.new("TextButton")
 resetButton.Parent = settingsFrame
 
@@ -305,7 +432,10 @@ local resetCorner = Instance.new("UICorner")
 resetCorner.CornerRadius = UDim.new(0, 7)
 resetCorner.Parent = resetButton
 
--- ATUALIZAR TOGGLES
+-- =========================================================
+-- TOGGLES
+-- =========================================================
+
 local function atualizarToggle(toggle, ativo)
 	if ativo then
 		toggle.Text = "ON"
@@ -323,38 +453,61 @@ local function atualizarToggles()
 
 	atualizarToggle(luzLanternaToggle, lanternaNormal)
 	atualizarToggle(luzDesativadaToggle, lanternaDesativada)
+
+	atualizarToggle(particulasToggle, removerParticulas)
+	atualizarToggle(invisiveisToggle, mostrarInvisiveis)
+
+	atualizarToggle(brilhoMaximoToggle, brilhoMaximo)
+	atualizarToggle(brilhoMinimoToggle, brilhoMinimo)
+	atualizarToggle(sombrasToggle, sombrasAtivas)
+	atualizarToggle(exposicaoAltaToggle, exposicaoAlta)
+	atualizarToggle(exposicaoBaixaToggle, exposicaoBaixa)
+	atualizarToggle(luzNeutraToggle, luzNeutra)
+	atualizarToggle(ambienteForteToggle, ambienteForte)
+	atualizarToggle(atmosferaToggle, atmosferaClara)
+	atualizarToggle(iluminacaoAmbienteToggle, iluminacaoAmbiente)
+	atualizarToggle(sombrasSuavesToggle, sombrasSuaves)
 end
 
--- RESTAURAR ORIGINAL
+-- =========================================================
+-- LIGHTING
+-- =========================================================
+
 local function restaurarOriginal()
-	Lighting.Brightness = original.Brightness
-	Lighting.Ambient = original.Ambient
-	Lighting.OutdoorAmbient = original.OutdoorAmbient
-	Lighting.GlobalShadows = original.GlobalShadows
-	Lighting.FogStart = original.FogStart
-	Lighting.FogEnd = original.FogEnd
-	Lighting.FogColor = original.FogColor
-	Lighting.ClockTime = original.ClockTime
-	Lighting.ExposureCompensation = original.ExposureCompensation
+	Lighting.Brightness = originalLighting.Brightness
+	Lighting.Ambient = originalLighting.Ambient
+	Lighting.OutdoorAmbient = originalLighting.OutdoorAmbient
+	Lighting.GlobalShadows = originalLighting.GlobalShadows
+	Lighting.FogStart = originalLighting.FogStart
+	Lighting.FogEnd = originalLighting.FogEnd
+	Lighting.FogColor = originalLighting.FogColor
+	Lighting.ClockTime = originalLighting.ClockTime
+	Lighting.ExposureCompensation = originalLighting.ExposureCompensation
+	Lighting.ColorShift_Top = originalLighting.ColorShift_Top
+	Lighting.ColorShift_Bottom = originalLighting.ColorShift_Bottom
+	Lighting.EnvironmentDiffuseScale = originalLighting.EnvironmentDiffuseScale
+	Lighting.EnvironmentSpecularScale = originalLighting.EnvironmentSpecularScale
+	Lighting.ShadowSoftness = originalLighting.ShadowSoftness
 end
 
--- APLICAR MODO
 local function aplicarModo()
 	if not lightOn then
 		return
 	end
 
 	if modoAtual == "Neblina" then
+
 		Lighting.Brightness = 5
 		Lighting.Ambient = Color3.fromRGB(255, 255, 255)
 		Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
 		Lighting.GlobalShadows = false
 
-		Lighting.FogStart = original.FogStart
-		Lighting.FogEnd = original.FogEnd
-		Lighting.FogColor = original.FogColor
+		Lighting.FogStart = originalLighting.FogStart
+		Lighting.FogEnd = originalLighting.FogEnd
+		Lighting.FogColor = originalLighting.FogColor
 
 	elseif modoAtual == "Escuro" then
+
 		Lighting.Brightness = 1
 		Lighting.Ambient = Color3.fromRGB(40, 40, 40)
 		Lighting.OutdoorAmbient = Color3.fromRGB(40, 40, 40)
@@ -365,7 +518,7 @@ local function aplicarModo()
 		Lighting.FogColor = Color3.fromRGB(220, 220, 220)
 
 	else
-		-- SEM NEBLINA / MODO PADRÃO CLARO
+
 		Lighting.Brightness = 5
 		Lighting.Ambient = Color3.fromRGB(255, 255, 255)
 		Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
@@ -377,9 +530,110 @@ local function aplicarModo()
 	end
 end
 
--- LUZES DO MAPA
+-- =========================================================
+-- NOVAS CONFIGURAÇÕES DE ILUMINAÇÃO
+-- =========================================================
+
+local function aplicarNovasIluminacoes()
+
+	if not lightOn then
+		return
+	end
+
+	-- Brilho
+	if brilhoMaximo then
+		Lighting.Brightness = 10
+	elseif brilhoMinimo then
+		Lighting.Brightness = 0.5
+	end
+
+	-- Sombras
+	if sombrasAtivas then
+		Lighting.GlobalShadows = true
+	end
+
+	-- Exposição
+	if exposicaoAlta then
+		Lighting.ExposureCompensation = 2
+	elseif exposicaoBaixa then
+		Lighting.ExposureCompensation = -2
+	end
+
+	-- Luz neutra
+	if luzNeutra then
+		Lighting.ColorShift_Top = Color3.fromRGB(0, 0, 0)
+		Lighting.ColorShift_Bottom = Color3.fromRGB(0, 0, 0)
+	end
+
+	-- Ambiente forte
+	if ambienteForte then
+		Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+		Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
+	end
+
+	-- Iluminação derivada do ambiente
+	if iluminacaoAmbiente then
+		Lighting.EnvironmentDiffuseScale = 1
+		Lighting.EnvironmentSpecularScale = 1
+	end
+
+	-- Sombras suaves
+	if sombrasSuaves then
+		pcall(function()
+			Lighting.ShadowSoftness = 1
+		end)
+	end
+
+	-- Atmosphere
+	if atmosferaClara then
+		for _, objeto in ipairs(Lighting:GetChildren()) do
+			if objeto:IsA("Atmosphere") then
+
+				if atmosferaOriginais[objeto] == nil then
+					atmosferaOriginais[objeto] = {
+						Density = objeto.Density,
+						Haze = objeto.Haze,
+						Glare = objeto.Glare,
+						Offset = objeto.Offset,
+						Color = objeto.Color,
+						Decay = objeto.Decay
+					}
+				end
+
+				objeto.Density = 0
+				objeto.Haze = 0
+				objeto.Glare = 0
+				objeto.Offset = 0
+			end
+		end
+	end
+end
+
+local function restaurarAtmosfera()
+
+	for objeto, dados in pairs(atmosferasOriginais) do
+
+		if objeto and objeto.Parent then
+			objeto.Density = dados.Density
+			objeto.Haze = dados.Haze
+			objeto.Glare = dados.Glare
+			objeto.Offset = dados.Offset
+			objeto.Color = dados.Color
+			objeto.Decay = dados.Decay
+		end
+	end
+
+	atmosferasOriginais = {}
+end
+
+-- =========================================================
+-- LUZES
+-- =========================================================
+
 local function desligarLuzesMapa()
+
 	for _, objeto in ipairs(workspace:GetDescendants()) do
+
 		if objeto:IsA("PointLight")
 			or objeto:IsA("SpotLight")
 			or objeto:IsA("SurfaceLight") then
@@ -394,6 +648,7 @@ local function desligarLuzesMapa()
 end
 
 local function restaurarLuzesMapa()
+
 	for luz, estado in pairs(luzesOriginais) do
 		if luz and luz.Parent then
 			luz.Enabled = estado
@@ -404,35 +659,145 @@ local function restaurarLuzesMapa()
 end
 
 local function aplicarLuzes()
+
 	if not lightOn then
 		return
 	end
 
 	if lanternaDesativada then
 		desligarLuzesMapa()
-	elseif lanternaNormal then
+	else
 		restaurarLuzesMapa()
 	end
 end
 
--- LIGAR
+-- =========================================================
+-- PARTÍCULAS
+-- =========================================================
+
+local function removerTodasParticulas()
+
+	for _, objeto in ipairs(workspace:GetDescendants()) do
+
+		if objeto:IsA("ParticleEmitter")
+			or objeto:IsA("Trail")
+			or objeto:IsA("Beam") then
+
+			if particulasOriginais[objeto] == nil then
+				particulasOriginais[objeto] = objeto.Enabled
+			end
+
+			objeto.Enabled = false
+		end
+	end
+end
+
+local function restaurarParticulas()
+
+	for objeto, estado in pairs(particulasOriginais) do
+		if objeto and objeto.Parent then
+			objeto.Enabled = estado
+		end
+	end
+
+	particulasOriginais = {}
+end
+
+local function aplicarParticulas()
+
+	if removerParticulas then
+		removerTodasParticulas()
+	else
+		restaurarParticulas()
+	end
+end
+
+-- =========================================================
+-- PEÇAS INVISÍVEIS
+-- =========================================================
+
+local function mostrarPecasInvisiveis()
+
+	for _, objeto in ipairs(workspace:GetDescendants()) do
+
+		if objeto:IsA("BasePart") and objeto.Transparency >= 1 then
+
+			if partesOriginais[objeto] == nil then
+				partesOriginais[objeto] = {
+					Transparency = objeto.Transparency,
+					Color = objeto.Color,
+					Material = objeto.Material
+				}
+			end
+
+			objeto.Transparency = 0.45
+			objeto.Color = Color3.fromRGB(130, 130, 130)
+			objeto.Material = Enum.Material.SmoothPlastic
+		end
+	end
+end
+
+local function restaurarPecasInvisiveis()
+
+	for objeto, dados in pairs(partesOriginais) do
+
+		if objeto and objeto.Parent then
+			objeto.Transparency = dados.Transparency
+			objeto.Color = dados.Color
+			objeto.Material = dados.Material
+		end
+	end
+
+	partesOriginais = {}
+end
+
+local function aplicarInvisiveis()
+
+	if mostrarInvisiveis then
+		mostrarPecasInvisiveis()
+	else
+		restaurarPecasInvisiveis()
+	end
+end
+
+-- =========================================================
+-- APLICAR TUDO
+-- =========================================================
+
+local function aplicarTudo()
+
+	if lightOn then
+		aplicarModo()
+		aplicarNovasIluminacoes()
+		aplicarLuzes()
+	end
+
+	aplicarParticulas()
+	aplicarInvisiveis()
+end
+
+-- =========================================================
+-- LIGHT ON/OFF
+-- =========================================================
+
 local function ligar()
+
 	lightOn = true
 
 	button.Text = "💡 ON Light"
 	button.BackgroundColor3 = Color3.fromRGB(255, 220, 0)
 	button.TextColor3 = Color3.fromRGB(0, 0, 0)
 
-	aplicarModo()
-	aplicarLuzes()
+	aplicarTudo()
 end
 
--- DESLIGAR
 local function desligar()
+
 	lightOn = false
 
 	restaurarOriginal()
 	restaurarLuzesMapa()
+	restaurarAtmosfera()
 
 	button.Text = "🔦 OFF Light"
 	button.BackgroundColor3 = Color3.fromRGB(220, 0, 0)
@@ -443,8 +808,12 @@ end
 desligar()
 atualizarToggles()
 
--- ESCOLHER MODO DAS 3 OPÇÕES DE CIMA
+-- =========================================================
+-- 3 MODOS PRINCIPAIS
+-- =========================================================
+
 local function escolherModo(nomeModo)
+
 	if modoAtual == nomeModo then
 		modoAtual = nil
 	else
@@ -455,6 +824,7 @@ local function escolherModo(nomeModo)
 
 	if lightOn then
 		aplicarModo()
+		aplicarNovasIluminacoes()
 	end
 end
 
@@ -470,9 +840,18 @@ escuroToggle.MouseButton1Click:Connect(function()
 	escolherModo("Escuro")
 end)
 
--- OPÇÕES INDEPENDENTES
+-- =========================================================
+-- LUZES
+-- =========================================================
+
 luzLanternaToggle.MouseButton1Click:Connect(function()
+
 	lanternaNormal = not lanternaNormal
+
+	if lanternaNormal then
+		lanternaDesativada = false
+	end
+
 	atualizarToggles()
 
 	if lightOn then
@@ -481,7 +860,13 @@ luzLanternaToggle.MouseButton1Click:Connect(function()
 end)
 
 luzDesativadaToggle.MouseButton1Click:Connect(function()
+
 	lanternaDesativada = not lanternaDesativada
+
+	if lanternaDesativada then
+		lanternaNormal = false
+	end
+
 	atualizarToggles()
 
 	if lightOn then
@@ -489,26 +874,250 @@ luzDesativadaToggle.MouseButton1Click:Connect(function()
 	end
 end)
 
--- RESET
-resetButton.MouseButton1Click:Connect(function()
-	modoAtual = nil
-	lanternaNormal = false
-	lanternaDesativada = false
+-- =========================================================
+-- PARTÍCULAS
+-- =========================================================
 
-	desligar()
+particulasToggle.MouseButton1Click:Connect(function()
+
+	removerParticulas = not removerParticulas
+
+	atualizarToggles()
+	aplicarParticulas()
+end)
+
+-- =========================================================
+-- PEÇAS INVISÍVEIS
+-- =========================================================
+
+invisiveisToggle.MouseButton1Click:Connect(function()
+
+	mostrarInvisiveis = not mostrarInvisiveis
+
+	atualizarToggles()
+	aplicarInvisiveis()
+end)
+
+-- =========================================================
+-- BRILHO MÁXIMO
+-- =========================================================
+
+brilhoMaximoToggle.MouseButton1Click:Connect(function()
+
+	brilhoMaximo = not brilhoMaximo
+
+	if brilhoMaximo then
+		brilhoMinimo = false
+	end
+
+	atualizarToggles()
+	aplicarNovasIluminacoes()
+end)
+
+-- =========================================================
+-- BRILHO MÍNIMO
+-- =========================================================
+
+brilhoMinimoToggle.MouseButton1Click:Connect(function()
+
+	brilhoMinimo = not brilhoMinimo
+
+	if brilhoMinimo then
+		brilhoMaximo = false
+	end
+
+	atualizarToggles()
+	aplicarNovasIluminacoes()
+end)
+
+-- =========================================================
+-- SOMBRAS
+-- =========================================================
+
+sombrasToggle.MouseButton1Click:Connect(function()
+
+	sombrasAtivas = not sombrasAtivas
+
+	atualizarToggles()
+
+	if lightOn then
+		Lighting.GlobalShadows = sombrasAtivas
+	end
+end)
+
+-- =========================================================
+-- EXPOSIÇÃO ALTA
+-- =========================================================
+
+exposicaoAltaToggle.MouseButton1Click:Connect(function()
+
+	exposicaoAlta = not exposicaoAlta
+
+	if exposicaoAlta then
+		exposicaoBaixa = false
+	end
+
+	atualizarToggles()
+	aplicarNovasIluminacoes()
+end)
+
+-- =========================================================
+-- EXPOSIÇÃO BAIXA
+-- =========================================================
+
+exposicaoBaixaToggle.MouseButton1Click:Connect(function()
+
+	exposicaoBaixa = not exposicaoBaixa
+
+	if exposicaoBaixa then
+		exposicaoAlta = false
+	end
+
+	atualizarToggles()
+	aplicarNovasIluminacoes()
+end)
+
+-- =========================================================
+-- LUZ NEUTRA
+-- =========================================================
+
+luzNeutraToggle.MouseButton1Click:Connect(function()
+
+	luzNeutra = not luzNeutra
+
+	atualizarToggles()
+	aplicarNovasIluminacoes()
+end)
+
+-- =========================================================
+-- AMBIENTE FORTE
+-- =========================================================
+
+ambienteForteToggle.MouseButton1Click:Connect(function()
+
+	ambienteForte = not ambienteForte
+
+	atualizarToggles()
+	aplicarNovasIluminacoes()
+end)
+
+-- =========================================================
+-- ATMOSFERA
+-- =========================================================
+
+atmosferaToggle.MouseButton1Click:Connect(function()
+
+	atmosferaClara = not atmosferaClara
+
+	if atmosferaClara then
+		-- Salva os valores antes de modificar
+		for _, objeto in ipairs(Lighting:GetChildren()) do
+			if objeto:IsA("Atmosphere") and atmosferaOriginais[objeto] == nil then
+				atmosferaOriginais[objeto] = {
+					Density = objeto.Density,
+					Haze = objeto.Haze,
+					Glare = objeto.Glare,
+					Offset = objeto.Offset,
+					Color = objeto.Color,
+					Decay = objeto.Decay
+				}
+			end
+		end
+
+		aplicarNovasIluminacoes()
+	else
+		restaurarAtmosfera()
+	end
+
 	atualizarToggles()
 end)
 
--- EFEITO DE AFUNDAR
--- Agora o botão NÃO sai para fora do GUI
-local function adicionarEfeitoAfundar(botao)
+-- =========================================================
+-- ILUMINAÇÃO DO AMBIENTE
+-- =========================================================
+
+iluminacaoAmbienteToggle.MouseButton1Click:Connect(function()
+
+	iluminacaoAmbiente = not iluminacaoAmbiente
+
+	if lightOn and iluminacaoAmbiente then
+		Lighting.EnvironmentDiffuseScale = 1
+		Lighting.EnvironmentSpecularScale = 1
+	end
+
+	atualizarToggles()
+end)
+
+-- =========================================================
+-- SOMBRAS SUAVES
+-- =========================================================
+
+sombrasSuavesToggle.MouseButton1Click:Connect(function()
+
+	sombrasSuaves = not sombrasSuaves
+
+	atualizarToggles()
+	aplicarNovasIluminacoes()
+end)
+
+-- =========================================================
+-- RESET
+-- =========================================================
+
+resetButton.MouseButton1Click:Connect(function()
+
+	modoAtual = nil
+
+	lanternaNormal = false
+	lanternaDesativada = false
+
+	removerParticulas = false
+	mostrarInvisiveis = false
+
+	brilhoMaximo = false
+	brilhoMinimo = false
+	sombrasAtivas = false
+	exposicaoAlta = false
+	exposicaoBaixa = false
+	luzNeutra = false
+	ambienteForte = false
+	atmosferaClara = false
+	iluminacaoAmbiente = false
+	sombrasSuaves = false
+
+	restaurarOriginal()
+	restaurarLuzesMapa()
+	restaurarParticulas()
+	restaurarPecasInvisiveis()
+	restaurarAtmosfera()
+
+	lightOn = false
+
+	button.Text = "🔦 OFF Light"
+	button.BackgroundColor3 = Color3.fromRGB(220, 0, 0)
+	button.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+	atualizarToggles()
+end)
+
+-- =========================================================
+-- EFEITO DE BOTÃO AFUNDANDO
+-- =========================================================
+
+local function efeitoAfundar(botao)
+
 	local tamanhoOriginal = botao.Size
 	local posicaoOriginal = botao.Position
 
+	local pressionado = false
+
 	botao.MouseButton1Down:Connect(function()
+
+		pressionado = true
+
 		TweenService:Create(
 			botao,
-			TweenInfo.new(0.07),
+			TweenInfo.new(0.06),
 			{
 				Size = UDim2.new(
 					tamanhoOriginal.X.Scale,
@@ -516,6 +1125,7 @@ local function adicionarEfeitoAfundar(botao)
 					tamanhoOriginal.Y.Scale,
 					tamanhoOriginal.Y.Offset - 4
 				),
+
 				Position = UDim2.new(
 					posicaoOriginal.X.Scale,
 					posicaoOriginal.X.Offset + 2,
@@ -526,18 +1136,14 @@ local function adicionarEfeitoAfundar(botao)
 		):Play()
 	end)
 
-	botao.MouseButton1Up:Connect(function()
-		TweenService:Create(
-			botao,
-			TweenInfo.new(0.1),
-			{
-				Size = tamanhoOriginal,
-				Position = posicaoOriginal
-			}
-		):Play()
-	end)
+	local function voltar()
 
-	botao.InputEnded:Connect(function()
+		if not pressionado then
+			return
+		end
+
+		pressionado = false
+
 		TweenService:Create(
 			botao,
 			TweenInfo.new(0.1),
@@ -546,69 +1152,133 @@ local function adicionarEfeitoAfundar(botao)
 				Position = posicaoOriginal
 			}
 		):Play()
+	end
+
+	botao.MouseButton1Up:Connect(voltar)
+
+	botao.InputEnded:Connect(function(input)
+
+		if input.UserInputType == Enum.UserInputType.Touch
+			or input.UserInputType == Enum.UserInputType.MouseButton1 then
+
+			voltar()
+		end
 	end)
 end
 
-local todosBotoes = {
+-- =========================================================
+-- TODOS OS BOTÕES
+-- =========================================================
+
+local botoes = {
 	button,
 	settingsButton,
+
 	neblinaToggle,
 	semNeblinaToggle,
 	escuroToggle,
 	luzLanternaToggle,
 	luzDesativadaToggle,
+
+	particulasToggle,
+	invisiveisToggle,
+
+	brilhoMaximoToggle,
+	brilhoMinimoToggle,
+	sombrasToggle,
+	exposicaoAltaToggle,
+	exposicaoBaixaToggle,
+	luzNeutraToggle,
+	ambienteForteToggle,
+	atmosferaToggle,
+	iluminacaoAmbienteToggle,
+	sombrasSuavesToggle,
+
 	resetButton
 }
 
-for _, botao in ipairs(todosBotoes) do
-	adicionarEfeitoAfundar(botao)
+for _, botao in ipairs(botoes) do
+	efeitoAfundar(botao)
 end
 
--- ABRIR CONFIGURAÇÕES
-local function atualizarPosicaoConfiguracoes()
-	local larguraPainel = 275
-	local x = frame.Position.X.Offset + frame.AbsoluteSize.X + 10
+-- =========================================================
+-- POSIÇÃO DO PAINEL
+-- =========================================================
 
-	if x + larguraPainel > gui.AbsoluteSize.X then
-		x = math.max(5, frame.Position.X.Offset - larguraPainel - 10)
+local function atualizarPosicaoConfiguracoes()
+
+	local camera = workspace.CurrentCamera
+
+	if not camera then
+		return
 	end
 
-	settingsFrame.Position = UDim2.new(
-		0,
+	local tela = camera.ViewportSize
+
+	local largura = settingsFrame.AbsoluteSize.X
+	local altura = settingsFrame.AbsoluteSize.Y
+
+	local x = frame.AbsolutePosition.X + frame.AbsoluteSize.X + 8
+	local y = frame.AbsolutePosition.Y
+
+	if x + largura > tela.X then
+		x = frame.AbsolutePosition.X - largura - 8
+	end
+
+	x = math.clamp(
 		x,
-		frame.Position.Y.Scale,
-		frame.Position.Y.Offset
+		5,
+		math.max(5, tela.X - largura - 5)
 	)
+
+	y = math.clamp(
+		y,
+		5,
+		math.max(5, tela.Y - altura - 5)
+	)
+
+	settingsFrame.Position = UDim2.new(0, x, 0, y)
 end
 
+-- =========================================================
+-- ENGRENAGEM
+-- =========================================================
+
 settingsButton.MouseButton1Click:Connect(function()
+
 	configuracoesAbertas = not configuracoesAbertas
 
-	atualizarPosicaoConfiguracoes()
+	if configuracoesAbertas then
+		atualizarPosicaoConfiguracoes()
+	end
+
 	settingsFrame.Visible = configuracoesAbertas
 end)
 
--- ARRASTAR PELO BOTÃO PRINCIPAL
-local segurando = false
-local arrastando = false
-local posicaoInicial = nil
-local posicaoFrameInicial = nil
+-- =========================================================
+-- ARRASTAR GUI PRINCIPAL
+-- =========================================================
 
-local DISTANCIA_ARRASTAR = 12
+local arrastando = false
+local inicioToque = nil
+local inicioFrame = nil
+
+local DISTANCIA_ARRASTAR = 10
 
 button.InputBegan:Connect(function(input)
+
 	if input.UserInputType == Enum.UserInputType.Touch
 		or input.UserInputType == Enum.UserInputType.MouseButton1 then
 
-		segurando = true
 		arrastando = false
-		posicaoInicial = input.Position
-		posicaoFrameInicial = frame.Position
+		inicioToque = input.Position
+		inicioFrame = frame.Position
 	end
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-	if not segurando then
+
+	if not inicioToque or not inicioFrame then
 		return
 	end
 
@@ -617,22 +1287,44 @@ UserInputService.InputChanged:Connect(function(input)
 		return
 	end
 
-	if not posicaoInicial then
-		return
-	end
-
-	local delta = input.Position - posicaoInicial
+	local delta = input.Position - inicioToque
 
 	if math.abs(delta.X) > DISTANCIA_ARRASTAR
 		or math.abs(delta.Y) > DISTANCIA_ARRASTAR then
 
 		arrastando = true
 
+		local camera = workspace.CurrentCamera
+
+		if not camera then
+			return
+		end
+
+		local tela = camera.ViewportSize
+
+		local largura = frame.AbsoluteSize.X
+		local altura = frame.AbsoluteSize.Y
+
+		local novoX = inicioFrame.X.Offset + delta.X
+		local novoY = inicioFrame.Y.Offset + delta.Y
+
+		novoX = math.clamp(
+			novoX,
+			5,
+			math.max(5, tela.X - largura - 5)
+		)
+
+		novoY = math.clamp(
+			novoY,
+			5,
+			math.max(5, tela.Y - altura - 5)
+		)
+
 		frame.Position = UDim2.new(
-			posicaoFrameInicial.X.Scale,
-			posicaoFrameInicial.X.Offset + delta.X,
-			posicaoFrameInicial.Y.Scale,
-			posicaoFrameInicial.Y.Offset + delta.Y
+			0,
+			novoX,
+			0,
+			novoY
 		)
 
 		if configuracoesAbertas then
@@ -642,34 +1334,55 @@ UserInputService.InputChanged:Connect(function(input)
 end)
 
 UserInputService.InputEnded:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.Touch
-		or input.UserInputType == Enum.UserInputType.MouseButton1 then
 
-		if segurando then
-			segurando = false
+	if input.UserInputType ~= Enum.UserInputType.Touch
+		and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+		return
+	end
 
-			if not arrastando then
-				if lightOn then
-					desligar()
-				else
-					ligar()
-				end
+	if inicioToque then
+
+		if not arrastando then
+
+			if lightOn then
+				desligar()
+			else
+				ligar()
 			end
-
-			posicaoInicial = nil
-			posicaoFrameInicial = nil
 		end
+
+		inicioToque = nil
+		inicioFrame = nil
+		arrastando = false
 	end
 end)
 
--- MANTER CONFIGURAÇÕES ATIVAS
+-- =========================================================
+-- ATUALIZAÇÃO CONTÍNUA
+-- =========================================================
+
 task.spawn(function()
+
 	while gui.Parent do
+
 		task.wait(1)
 
 		if lightOn then
 			aplicarModo()
+			aplicarNovasIluminacoes()
 			aplicarLuzes()
+		end
+
+		if removerParticulas then
+			removerTodasParticulas()
+		end
+
+		if mostrarInvisiveis then
+			mostrarPecasInvisiveis()
+		end
+
+		if configuracoesAbertas then
+			atualizarPosicaoConfiguracoes()
 		end
 	end
 end)

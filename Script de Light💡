@@ -1,177 +1,585 @@
 --========================================================--
---              🎵🖼️ INTRO HENRIQUE 🖼️🎵
---                    Script 2026❗️
---                    🎵by henrique🎵
+--           📜INTRO HENRIQUE 2026📜
+--                     Script 2026❗️
+--                🧱by henrique☢️
 --========================================================--
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
 
-local Player = Players.LocalPlayer
-local PlayerGui = Player:WaitForChild("PlayerGui")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 
 --========================================================--
 -- CONFIGURAÇÕES
 --========================================================--
 
-local MUSIC_ID = "rbxassetid://1839246711"
-local IMAGE_ID = "rbxassetid://129676103296599"
+local AVATAR_ID = "rbxassetid://129676103296599"
+local TIKTOK_ID = "rbxassetid://79641648611973"
+local MUSIC_ID = "rbxassetid://126965453114470"
 
--- Tempo que a intro fica parada
-local HOLD_TIME = 2.5
+local PROFILE = "henwwdj67_8"
+local DURATION = 10
 
--- Duração da animação final
-local ANIMATION_TIME = 2.5
+local RED = Color3.fromRGB(255, 0, 0)
+local BLACK = Color3.fromRGB(0, 0, 0)
+local WHITE = Color3.fromRGB(255, 255, 255)
+local GRAY = Color3.fromRGB(175, 175, 175)
+local DARK_GRAY = Color3.fromRGB(65, 65, 65)
 
---========================================================--
--- GUI
---========================================================--
+local SCARY_FONT = Font.new(
+    "rbxasset://fonts/families/Creepster.json",
+    Enum.FontWeight.Regular,
+    Enum.FontStyle.Normal
+)
 
-local Gui = Instance.new("ScreenGui")
-Gui.Name = "HenriqueIntro"
-Gui.ResetOnSpawn = false
-Gui.IgnoreGuiInset = true
-Gui.Parent = PlayerGui
-
---========================================================--
--- TEXTO
---========================================================--
-
-local Text = Instance.new("TextLabel")
-Text.Name = "ByHenrique"
-Text.Parent = Gui
-
-Text.AnchorPoint = Vector2.new(0.5, 0.5)
-Text.Position = UDim2.new(0.5, 0, 0.42, 0)
-Text.Size = UDim2.new(0.9, 0, 0, 90)
-
-Text.BackgroundTransparency = 1
-
-Text.Text = "(By henrique)"
-Text.TextColor3 = Color3.fromRGB(255, 255, 255)
-Text.TextTransparency = 0
-
-Text.Font = Enum.Font.SciFi
-Text.TextScaled = true
-Text.TextSize = 50
-
-Text.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-Text.TextStrokeTransparency = 0.15
-
-Text.ZIndex = 10
+local NORMAL_FONT = Enum.Font.GothamBold
 
 --========================================================--
--- IMAGEM
+-- REMOVER INTRO ANTIGA
 --========================================================--
 
-local Image = Instance.new("ImageLabel")
-Image.Name = "HenriqueImage"
-Image.Parent = Gui
+local old = playerGui:FindFirstChild("IntroHenrique2026")
+if old then old:Destroy() end
 
-Image.AnchorPoint = Vector2.new(0.5, 0.5)
-Image.Position = UDim2.new(0.5, 0, 0.56, 0)
-Image.Size = UDim2.new(0, 100, 0, 100)
+local oldMusic = SoundService:FindFirstChild("HenriqueIntroMusic")
+if oldMusic then oldMusic:Destroy() end
 
-Image.BackgroundTransparency = 1
-Image.Image = IMAGE_ID
-Image.ImageTransparency = 0
+local gui = Instance.new("ScreenGui")
+gui.Name = "IntroHenrique2026"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999999
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = playerGui
 
-Image.ScaleType = Enum.ScaleType.Fit
-Image.ZIndex = 10
+--========================================================--
+-- FUNÇÕES
+--========================================================--
+
+local function create(class, properties, parent)
+    local object = Instance.new(class)
+    for property, value in pairs(properties) do
+        object[property] = value
+    end
+    object.Parent = parent
+    return object
+end
+
+local function tween(object, duration, properties, style, direction)
+    local animation = TweenService:Create(
+        object,
+        TweenInfo.new(
+            duration,
+            style or Enum.EasingStyle.Quad,
+            direction or Enum.EasingDirection.Out
+        ),
+        properties
+    )
+    animation:Play()
+    return animation
+end
+
+local function rounded(object, radius)
+    create("UICorner", {
+        CornerRadius = UDim.new(0, radius)
+    }, object)
+end
+
+local function addOutline(object, color, thickness)
+    create("UIStroke", {
+        Color = color,
+        Thickness = thickness,
+        Transparency = 0
+    }, object)
+end
+
+--========================================================--
+-- FUNDO PRINCIPAL COM DEGRADÊ
+--========================================================--
+
+local background = create("Frame", {
+    Size = UDim2.fromScale(1, 1),
+    BackgroundColor3 = Color3.fromRGB(105, 105, 105),
+    BorderSizePixel = 0,
+    ZIndex = 1
+}, gui)
+
+create("UIGradient", {
+    Rotation = 90,
+    Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(125, 125, 125)),
+        ColorSequenceKeypoint.new(0.55, Color3.fromRGB(85, 85, 85)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 20))
+    })
+}, background)
+
+--========================================================--
+-- PARTE PRETA INFERIOR
+--========================================================--
+
+local lower = create("Frame", {
+    Size = UDim2.new(1, 0, 0.47, 0),
+    Position = UDim2.new(0, 0, 0.55, 0),
+    BackgroundColor3 = BLACK,
+    BorderSizePixel = 0,
+    ZIndex = 2
+}, background)
+
+create("UIGradient", {
+    Rotation = 90,
+    Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(35, 35, 35)),
+        ColorSequenceKeypoint.new(0.3, BLACK),
+        ColorSequenceKeypoint.new(1, BLACK)
+    })
+}, lower)
+
+--========================================================--
+-- BONEQUINHO VERMELHO CENTRALIZADO
+-- NÃO ALTERADO
+--========================================================--
+
+local avatar = create("ImageLabel", {
+    Name = "BonequinhoVermelho",
+    AnchorPoint = Vector2.new(0.5, 0),
+    Size = UDim2.new(0.36, 0, 0.36, 0),
+    Position = UDim2.new(0.5, 0, 0.035, 0),
+    BackgroundTransparency = 1,
+    Image = AVATAR_ID,
+    ScaleType = Enum.ScaleType.Fit,
+    Rotation = 0,
+    ZIndex = 5
+}, background)
+
+create("UIAspectRatioConstraint", {
+    AspectRatio = 1
+}, avatar)
+
+--========================================================--
+-- NOVO TEXTO SCRIPT NO KEY
+--========================================================--
+
+local scriptNoKey = create("TextLabel", {
+    Name = "ScriptNoKey",
+    AnchorPoint = Vector2.new(0, 0.5),
+    Size = UDim2.new(0.28, 0, 0.13, 0),
+    Position = UDim2.new(0.70, 0, 0.20, 0),
+    BackgroundTransparency = 1,
+    Text = "SCRIPTS NO KEY❗️",
+    TextColor3 = WHITE,
+    TextScaled = true,
+    TextWrapped = true,
+    FontFace = SCARY_FONT,
+    TextStrokeColor3 = BLACK,
+    TextStrokeTransparency = 0.25,
+    ZIndex = 6
+}, background)
+
+--========================================================--
+-- BY HENRIQUE
+--========================================================--
+
+local signature = create("TextLabel", {
+    Name = "ByHenrique",
+    Size = UDim2.new(0.95, 0, 0.12, 0),
+    Position = UDim2.new(0.025, 0, 0.42, 0),
+    BackgroundTransparency = 1,
+    Text = "BY HENRIQUE",
+    TextColor3 = WHITE,
+    TextScaled = true,
+    FontFace = SCARY_FONT,
+    TextStrokeColor3 = BLACK,
+    TextStrokeTransparency = 0.35,
+    ZIndex = 5
+}, background)
+
+--========================================================--
+-- PARTÍCULAS VERMELHAS FLUTUANTES
+--========================================================--
+
+local particles = {}
+
+local positions = {
+    {0.20, 0.22},
+    {0.81, 0.30},
+    {0.90, 0.51},
+    {0.20, 0.57},
+    {0.74, 0.60},
+    {0.12, 0.76},
+    {0.43, 0.72},
+    {0.88, 0.79},
+    {0.04, 0.85},
+    {0.90, 0.95},
+    {0.40, 0.97},
+    {0.05, 0.98}
+}
+
+for i, position in ipairs(positions) do
+    local dot = create("Frame", {
+        Name = "ParticulaVermelha",
+        Size = UDim2.fromOffset(24, 24),
+        Position = UDim2.new(position[1], 0, position[2], 0),
+        BackgroundColor3 = RED,
+        BorderSizePixel = 0,
+        ZIndex = 3
+    }, background)
+
+    rounded(dot, 100)
+    table.insert(particles, dot)
+
+    task.spawn(function()
+        while gui.Parent do
+            tween(dot, 1.5 + (i % 3) * 0.3, {
+                Position = UDim2.new(
+                    position[1], 0,
+                    position[2] - 0.035, 0
+                )
+            }, Enum.EasingStyle.Sine).Completed:Wait()
+
+            if not gui.Parent then break end
+
+            tween(dot, 1.5 + (i % 3) * 0.3, {
+                Position = UDim2.new(
+                    position[1], 0,
+                    position[2] + 0.035, 0
+                )
+            }, Enum.EasingStyle.Sine).Completed:Wait()
+        end
+    end)
+end
+
+--========================================================--
+-- LED VERMELHO SUBINDO
+--========================================================--
+
+local fireFolder = create("Folder", {
+    Name = "HenriqueLED"
+}, lower)
+
+for i = 1, 13 do
+    local flame = create("Frame", {
+        Size = UDim2.new(0, 5 + (i % 3) * 3, 0, 100),
+        Position = UDim2.new((i - 1) / 12, 0, 1, 0),
+        BackgroundColor3 = RED,
+        BackgroundTransparency = 0.2,
+        BorderSizePixel = 0,
+        ZIndex = 4
+    }, fireFolder)
+
+    rounded(flame, 10)
+
+    create("UIGradient", {
+        Rotation = 90,
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.05),
+            NumberSequenceKeypoint.new(1, 1)
+        })
+    }, flame)
+
+    task.spawn(function()
+        while gui.Parent do
+            flame.Position = UDim2.new((i - 1) / 12, 0, 1, 0)
+
+            flame.Size = UDim2.new(
+                0,
+                5 + (i % 3) * 3,
+                0,
+                math.random(65, 120)
+            )
+
+            tween(flame, 1.3 + math.random() * 0.8, {
+                Position = UDim2.new((i - 1) / 12, 0, -0.4, 0),
+                BackgroundTransparency = 0.75
+            }, Enum.EasingStyle.Sine).Completed:Wait()
+        end
+    end)
+end
+
+--========================================================--
+-- CARREGANDO SCRIPT
+--========================================================--
+
+local loading = create("TextLabel", {
+    Name = "Carregando",
+    Size = UDim2.new(0.68, 0, 0.09, 0),
+    Position = UDim2.new(0.16, 0, 0.73, 0),
+    BackgroundColor3 = Color3.fromRGB(190, 190, 190),
+    Text = "CARREGANDO SCRIPT.",
+    TextColor3 = BLACK,
+    TextScaled = true,
+    Font = NORMAL_FONT,
+    BorderSizePixel = 0,
+    ZIndex = 10
+}, background)
+
+rounded(loading, 45)
+addOutline(loading, DARK_GRAY, 6)
+
+local dotsRunning = true
+
+task.spawn(function()
+    local count = 0
+
+    while dotsRunning and gui.Parent do
+        count = count + 1
+        if count > 3 then count = 1 end
+
+        loading.Text = "CARREGANDO SCRIPT" .. string.rep(".", count)
+        task.wait(0.45)
+    end
+end)
+
+--========================================================--
+-- TIKTOK / PERFIL
+--========================================================--
+
+local profileCard = create("Frame", {
+    Name = "TikTokPerfil",
+    Size = UDim2.new(0.49, 0, 0.09, 0),
+    Position = UDim2.new(0.03, 0, 0.87, 0),
+    BackgroundColor3 = GRAY,
+    BorderSizePixel = 0,
+    ZIndex = 10
+}, background)
+
+rounded(profileCard, 30)
+addOutline(profileCard, DARK_GRAY, 5)
+
+local tiktokImage = create("ImageLabel", {
+    Size = UDim2.new(0.22, 0, 0.85, 0),
+    Position = UDim2.new(0.025, 0, 0.075, 0),
+    BackgroundTransparency = 1,
+    Image = TIKTOK_ID,
+    ScaleType = Enum.ScaleType.Fit,
+    ZIndex = 11
+}, profileCard)
+
+local profileText = create("TextBox", {
+    Size = UDim2.new(0.70, 0, 0.8, 0),
+    Position = UDim2.new(0.25, 0, 0.1, 0),
+    BackgroundTransparency = 1,
+    Text = PROFILE,
+    TextColor3 = BLACK,
+    TextScaled = true,
+    Font = NORMAL_FONT,
+    ClearTextOnFocus = false,
+    TextEditable = true,
+    TextXAlignment = Enum.TextXAlignment.Center,
+    ZIndex = 12
+}, profileCard)
+
+--========================================================--
+-- BOTÃO COPIAR
+--========================================================--
+
+local copyButton = create("TextButton", {
+    Size = UDim2.new(0.115, 0, 0.09, 0),
+    Position = UDim2.new(0.54, 0, 0.87, 0),
+    BackgroundColor3 = GRAY,
+    BorderSizePixel = 0,
+    Text = "📋",
+    TextScaled = true,
+    Font = NORMAL_FONT,
+    TextColor3 = BLACK,
+    AutoButtonColor = false,
+    ZIndex = 10
+}, background)
+
+rounded(copyButton, 25)
+addOutline(copyButton, DARK_GRAY, 5)
+
+--========================================================--
+-- BOTÃO SKIP
+--========================================================--
+
+local skip = create("TextButton", {
+    Name = "Skip",
+    Size = UDim2.new(0.255, 0, 0.105, 0),
+    Position = UDim2.new(0.72, 0, 0.855, 0),
+    BackgroundColor3 = Color3.fromRGB(185, 185, 185),
+    BorderSizePixel = 0,
+    Text = "SKIP",
+    TextColor3 = BLACK,
+    TextScaled = true,
+    Font = NORMAL_FONT,
+    AutoButtonColor = false,
+    ZIndex = 10
+}, background)
+
+rounded(skip, 45)
+addOutline(skip, DARK_GRAY, 6)
+
+--========================================================--
+-- ANIMAÇÃO DE AFUNDAR
+--========================================================--
+
+local function pressAnimation(button)
+    local scale = button:FindFirstChildOfClass("UIScale")
+
+    if not scale then
+        scale = create("UIScale", {
+            Scale = 1
+        }, button)
+    end
+
+    tween(scale, 0.07, {
+        Scale = 0.91
+    })
+
+    task.delay(0.09, function()
+        if scale.Parent then
+            tween(scale, 0.15, {
+                Scale = 1
+            })
+        end
+    end)
+end
+
+--========================================================--
+-- COPIAR PERFIL
+--========================================================--
+
+copyButton.Activated:Connect(function()
+    pressAnimation(copyButton)
+
+    profileText:CaptureFocus()
+    profileText.CursorPosition = #PROFILE + 1
+    profileText.SelectionStart = 1
+end)
 
 --========================================================--
 -- MÚSICA
 --========================================================--
 
-local Music = Instance.new("Sound")
-Music.Name = "HenriqueIntroMusic"
-Music.SoundId = MUSIC_ID
-Music.Volume = 0.6
-Music.Looped = false
-Music.Parent = SoundService
+local music = Instance.new("Sound")
+music.Name = "HenriqueIntroMusic"
+music.SoundId = MUSIC_ID
+music.Volume = 0.65
+music.Looped = true
+music.Parent = SoundService
 
-Music:Play()
-
---========================================================--
--- TEMPO INICIAL
---========================================================--
-
-task.wait(HOLD_TIME)
+music:Play()
 
 --========================================================--
--- ANIMAÇÃO DO TEXTO
--- Sobe e desaparece
+-- FINALIZAÇÃO / SKIP
 --========================================================--
 
-local TextEndPosition = UDim2.new(
-	0.5,
-	0,
-	0.42,
-	-130
-)
+local finished = false
+local ending = false
 
-local TextTween = TweenService:Create(
-	Text,
-	TweenInfo.new(
-		ANIMATION_TIME,
-		Enum.EasingStyle.Quint,
-		Enum.EasingDirection.Out
-	),
-	{
-		Position = TextEndPosition,
-		TextTransparency = 1,
-		TextStrokeTransparency = 1
-	}
-)
+local function finishIntro()
+    if ending then return end
 
---========================================================--
--- ANIMAÇÃO DA IMAGEM
--- Gira + diminui + desaparece
---========================================================--
+    ending = true
+    finished = true
+    dotsRunning = false
 
-local ImageTween = TweenService:Create(
-	Image,
-	TweenInfo.new(
-		ANIMATION_TIME,
-		Enum.EasingStyle.Quint,
-		Enum.EasingDirection.InOut
-	),
-	{
-		Size = UDim2.new(0, 0, 0, 0),
-		ImageTransparency = 1,
-		Rotation = 360
-	}
-)
+    local fadeMusic = tween(music, 2.5, {
+        Volume = 0
+    })
 
-TextTween:Play()
-ImageTween:Play()
+    tween(
+        avatar,
+        2.2,
+        {
+            Rotation = 720,
+            Size = UDim2.new(0, 0, 0, 0),
+            Position = UDim2.new(0.5, 0, 0.18, 0)
+        },
+        Enum.EasingStyle.Quart,
+        Enum.EasingDirection.In
+    )
 
---========================================================--
--- FINALIZAÇÃO
---========================================================--
+    tween(scriptNoKey, 1.4, {
+        TextTransparency = 1
+    })
 
-ImageTween.Completed:Wait()
+    tween(signature, 1.4, {
+        TextTransparency = 1
+    })
 
-if Gui then
-	Gui:Destroy()
+    tween(loading, 1.2, {
+        BackgroundTransparency = 1,
+        TextTransparency = 1
+    })
+
+    tween(profileCard, 1.2, {
+        BackgroundTransparency = 1
+    })
+
+    tween(copyButton, 1.2, {
+        BackgroundTransparency = 1,
+        TextTransparency = 1
+    })
+
+    tween(skip, 0.7, {
+        BackgroundTransparency = 1,
+        TextTransparency = 1
+    })
+
+    for _, dot in ipairs(particles) do
+        tween(dot, 1.2, {
+            BackgroundTransparency = 1
+        })
+    end
+
+    local blackScreen = create("Frame", {
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = BLACK,
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ZIndex = 100
+    }, gui)
+
+    tween(
+        blackScreen,
+        2.5,
+        {
+            BackgroundTransparency = 0
+        },
+        Enum.EasingStyle.Sine
+    ).Completed:Wait()
+
+    if music.Parent then
+        music:Stop()
+        music:Destroy()
+    end
+
+    gui:Destroy()
 end
 
--- A música continua somente até o próprio áudio terminar.
--- Não existe Loop.
-
-Music.Ended:Connect(function()
-	if Music and Music.Parent then
-		Music:Destroy()
-	end
+skip.Activated:Connect(function()
+    if not ending then
+        pressAnimation(skip)
+        finishIntro()
+    end
 end)
 
--- Segurança para limpar o áudio caso necessário
-task.delay(10, function()
-	if Music and Music.Parent then
-		Music:Destroy()
-	end
-end)
+--========================================================--
+-- TEMPO DE CARREGAMENTO
+--========================================================--
+
+local startTime = os.clock()
+
+while not finished and os.clock() - startTime < DURATION do
+    task.wait(0.05)
+end
+
+if not ending then
+    finishIntro()
+end
+
+--========================================================--
+-- PRÓXIMO SCRIPT HENRIQUE
+--========================================================--
+
+-- COLOQUE O RESTANTE DO SEU SCRIPT AQUI EMBAIXO.
+-- Ele será executado depois que a intro terminar.
+--
+-- 🧱by henrique☢️
 
 
 --[[
